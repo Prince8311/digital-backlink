@@ -26,9 +26,14 @@ const Footer = () => (
                     </a>
                     <p className="footer-description">High-performance authoritative backlink acquisition, algorithmic data-led link velocity, and hyper-targeted organic SEO engines built for high-growth tech ventures.</p>
                     <address className="footer-contact">
-                        <a href="tel:+917001755456"><Icon name="phone" /><span>+91 7001755456</span></a>
-                        <a href="mailto:akashkar.bloggerslabs@gmail.com"><Icon name="mail" /><span>akashkar.bloggerslabs@gmail.com</span></a>
-                        <span><Icon name="pin" /><span>Kamalpur, Bankura, West Bengal, India</span></span>
+                        <a href="tel:+919832900326"><Icon name="phone" /><span>+91 9832900326</span></a>
+                        <a href="mailto:contact.digitalbacklink@gmail.com"><Icon name="mail" /><span>contact.digitalbacklink@gmail.com</span></a>
+                        <a
+                            href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent("Rampur, Hura, Purulia, West Bengal, India - 723130")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Get directions to Rampur, Hura, Purulia, West Bengal, India - 723130 on Google Maps (opens in a new tab)"
+                        ><Icon name="pin" /><span>Rampur, Hura, Purulia, West Bengal, India - 723130</span></a>
                     </address>
                 </div>
                 <nav className="footer-column" aria-label="Footer services">
@@ -44,9 +49,9 @@ const Footer = () => (
                     <p>Connect across professional link-graph networks and programmatic industry dispatches.</p>
                     <div className="footer-connect">
                         <a href="#backlinks-seo" aria-label="Explore our backlink network"><Icon name="globe" /></a>
-                        <a href="mailto:akashkar.bloggerslabs@gmail.com" aria-label="Email Digital Backlink"><Icon name="mail" /></a>
-                        <a href="tel:+917001755456" aria-label="Call Digital Backlink"><Icon name="phone" /></a>
-                        <a href="https://wa.me/917001755456" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp (opens in a new tab)"><Icon name="chat" /></a>
+                        <a href="mailto:contact.digitalbacklink@gmail.com" aria-label="Email Digital Backlink"><Icon name="mail" /></a>
+                        <a href="tel:+919832900326" aria-label="Call Digital Backlink"><Icon name="phone" /></a>
+                        <a href="https://wa.me/919832900326" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp (opens in a new tab)"><Icon name="chat" /></a>
                     </div>
                     <a className="footer-cta" href="#seo-audit"><span><span className="status-dot" />Let's build your authority</span><Icon name="arrow" /></a>
                 </div>

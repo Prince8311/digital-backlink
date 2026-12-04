@@ -1,13 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Space+Grotesk:wght@600;700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: 'Poppins', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+/* Two-line wordmark: architectural headline with a softer supporting name. */
+.brand .brand-wordmark,
+.footer-brand .brand-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  height: 42px;
+  gap: 2px;
+  white-space: nowrap;
+  line-height: 1;
+}
+.brand-wordmark .brand-digital {
+  font-family: 'Space Grotesk', 'Arial Black', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  line-height: 1;
+  color: #152746;
+}
+.brand-wordmark .brand-backlink {
+  display: block;
+  font-family: 'Manrope', 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  line-height: 1;
+  color: #2364b7;
+}
+.brand-wordmark .brand-accent { color: #00b8d3; margin-left: 1px; }
+.footer-brand .brand-digital { color: #f3f8ff; }
+.footer-brand .brand-wordmark { height: 39px; }
+.footer-brand .brand-backlink { color: #74d8f0; }
+@media (max-width: 540px) {
+  .brand .brand-digital { font-size: 20px; letter-spacing: 1.8px; }
+  .brand .brand-backlink { font-size: 15px; letter-spacing: 1px; }
 }

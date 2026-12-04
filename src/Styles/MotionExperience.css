@@ -1,0 +1,60 @@
+/* Only the document scrollbar is replaced; nested scroll areas retain theirs. */
+html.has-scroll-navigator { scrollbar-width: none; }
+html.has-scroll-navigator::-webkit-scrollbar,
+html.has-scroll-navigator body::-webkit-scrollbar { display: none; width: 0; }
+
+.motion-cursor { position: fixed; inset: 0; z-index: 10000; pointer-events: none; opacity: 0; transition: opacity .18s; }
+.motion-cursor[data-visible="true"] { opacity: 1; }
+.motion-cursor-dot { position: absolute; top: -3px; left: -3px; width: 6px; height: 6px; border-radius: 50%; background: #1bbedc; box-shadow: 0 0 0 1.5px #fff, 0 0 12px #00c8ef80; transform: translate3d(var(--cursor-x), var(--cursor-y), 0); }
+.motion-cursor-follow { position: absolute; top: 0; left: 0; will-change: transform; }
+.motion-cursor-halo { position: absolute; top: -20px; left: -20px; width: 40px; height: 40px; border: 1px solid #7282e9a6; border-radius: 50%; background: radial-gradient(circle, #54d6f00a 35%, #7480ee16); box-shadow: 0 0 18px #5877e51a, inset 0 0 12px #55c9f012; transition: width .25s, height .25s, top .25s, left .25s, background .25s, border-color .25s; }
+.motion-cursor[data-interactive="true"] .motion-cursor-halo { width: 62px; height: 62px; top: -31px; left: -31px; border-color: #00bddb; background: #21c9e312; box-shadow: 0 0 26px #21c9e329; }
+.motion-cursor-ripple { position: absolute; width: 35px; height: 35px; border: 1px solid #46bde9; border-radius: 50%; opacity: 0; }
+@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    html.has-motion-cursor, html.has-motion-cursor * { cursor: none !important; }
+}
+
+/* Layered glass progress orb; the bright completion state stays legible on navy. */
+.scroll-navigator { position: fixed; right: 30px; bottom: max(30px, env(safe-area-inset-bottom)); z-index: 1100; }
+.scroll-orb { position: relative; display: grid; place-items: center; width: 66px; height: 66px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 30% 18%, #fff 0%, #f6fbff 46%, #e5edff 100%); color: #223a62; box-shadow: 0 8px 24px #193a6c26, 0 2px 6px #193a6c12, inset 0 0 0 1px #ffffffdb, inset 0 -3px 8px #647ee51a; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent; transition: background .5s, color .4s, box-shadow .4s, transform .3s; }
+.scroll-orb:hover { transform: translateY(-3px); box-shadow: 0 12px 32px #3155e72b, 0 0 0 5px #6abaf00d, inset 0 0 0 1px #fff; }
+.scroll-orb:active { transform: translateY(-1px) scale(.96); }
+.scroll-orb-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.scroll-orb-ring circle { fill: none; stroke-width: 2.5; }
+.scroll-orb-track { stroke: #d8e4f2; transition: stroke .4s; }
+.scroll-orb-fill { stroke: url(#scroll-orb-gradient); stroke-linecap: round; filter: drop-shadow(0 0 2px #419cfc50); }
+.scroll-orb-value { display: flex; align-items: baseline; gap: 1px; font: 600 16px/1 'Poppins', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.5px; transition: opacity .25s, transform .4s; }
+.scroll-orb-value small { font-size: 10px; font-weight: 500; color: #5e7193; letter-spacing: 0; }
+.scroll-orb-arrow { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(145deg, #33cde54d, #5380ef33 55%, #9d78f52b); box-shadow: inset 0 1px 0 #c8f5ff40, inset 0 0 0 1px #9ecaff26; opacity: 0; transform: translateY(10px) scale(.75); transition: opacity .3s .08s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+.scroll-orb-arrow svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.scroll-orb.is-complete { background: radial-gradient(circle at 28% 12%, #254d70, #142b50 48%, #151d3f 100%); color: #edfdff; box-shadow: 0 0 0 1px #8adcff30, 0 0 22px #21c8ee40, 0 0 48px #6475ff29, 0 8px 28px #030b2359, inset 0 1px 0 #b6ebff30; }
+.scroll-orb.is-complete:hover { box-shadow: 0 0 0 1px #a0edff70, 0 0 30px #21c8ee60, 0 0 56px #6475ff40, 0 10px 30px #030b2359; }
+.scroll-orb.is-complete .scroll-orb-track { stroke: #779dc047; }
+.scroll-orb.is-complete .scroll-orb-fill { filter: drop-shadow(0 0 3px #4acfffab); }
+.scroll-orb.is-complete .scroll-orb-value { opacity: 0; transform: translateY(-10px) scale(.75); }
+.scroll-orb.is-complete .scroll-orb-arrow { opacity: 1; transform: translateY(0) scale(1); }
+.scroll-orb.is-complete .scroll-orb-arrow svg { filter: drop-shadow(0 0 5px #83eaff80); animation: scroll-arrow-lift 3.6s .6s ease-in-out infinite; }
+.scroll-orb::before, .scroll-orb::after { content: ''; position: absolute; inset: 0; z-index: -1; border: 1px solid #65e5ff; border-radius: 50%; opacity: 0; pointer-events: none; box-shadow: 0 0 10px #31d8ff33, inset 0 0 8px #31d8ff1a; }
+.scroll-orb.is-complete::before { animation: scroll-arrival 3.6s cubic-bezier(.16, .6, .3, 1) infinite; }
+.scroll-orb.is-complete::after { animation: scroll-arrival 3.6s .8s cubic-bezier(.16, .6, .3, 1) infinite; border-color: #9aa8ff; }
+@keyframes scroll-arrival { 0% { transform: scale(1); opacity: 0; } 12% { opacity: .8; } 75%, 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes scroll-arrow-lift { 0%, 18%, 100% { transform: translateY(0); } 9% { transform: translateY(-4px); } }
+.scroll-orb:focus-visible { outline: 2px solid #48cfe9; outline-offset: 6px; }
+@media (max-width: 700px) {
+    .scroll-navigator { right: 22px; bottom: max(22px, env(safe-area-inset-bottom)); }
+    .scroll-orb { width: 56px; height: 56px; }
+    .scroll-orb-value { font-size: 14px; }
+    .scroll-orb-arrow { width: 36px; height: 36px; }
+    .scroll-orb-arrow svg { width: 21px; height: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .motion-cursor { display: none; }
+    .scroll-navigator *, .scroll-navigator *::before, .scroll-navigator *::after { transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+    html.has-scroll-navigator { scrollbar-width: auto; }
+    html.has-scroll-navigator::-webkit-scrollbar, html.has-scroll-navigator body::-webkit-scrollbar { display: block; width: auto; }
+    html.has-motion-cursor, html.has-motion-cursor * { cursor: auto !important; }
+    .motion-cursor, .scroll-navigator { display: none; }
+}
+@media print { .motion-cursor, .scroll-navigator { display: none; } }

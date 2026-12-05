@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import OtpInput from 'react-otp-input';
 import { AuthPageWrapper } from '../../Styles/Admin/AuthStyle';
+import { toast } from 'react-toastify';
+import { getApiEndpoints } from '../../Services/Api/ApiConfig';
+import axiosInstance from '../../Services/Middleware/AxiosInstance';
+import ButtonLoader from '../Components/Loader/ButtonLoader';
 
 const AuthIcon = ({ name, ...props }) => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -14,33 +18,65 @@ const AuthIcon = ({ name, ...props }) => (
 );
 
 const AuthPage = () => {
+    const api = getApiEndpoints();
     const [step, setStep] = useState('credentials');
     const [identity, setIdentity] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [otp, setOtp] = useState('');
-    const [error, setError] = useState('');
-    const [notice, setNotice] = useState('');
+    const [isButtonLoading, setIsButtonLoading] = useState(false);
 
-    const submitCredentials = event => {
-        event.preventDefault();
-        const value = identity.trim();
-        const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-        const isPhone = /^\+?[\d\s()-]+$/.test(value) && /^\+?\d{7,15}$/.test(value.replace(/[\s()-]/g, ''));
-        if (!isEmail && !isPhone) {
-            setError('Enter a valid email address or phone number.');
-            return;
-        }
-        setError('');
-        setPassword('');
-        setShowPassword(false);
-        setStep('otp');
-    };
+    const [loginUser, setLoginUser] = useState(null);
+    const credentialsComplete = Boolean(identity.trim() && password.trim());
+    const otpComplete = /^\d{6}$/.test(otp);
+    const maskedEmail = loginUser?.email.replace(/^([^@]+)@/, (_, name) => `${name.slice(0, Math.min(3, Math.max(1, name.length - 1)))}****@`) || '';
+
     const resetForm = () => {
+        if (isButtonLoading) return;
         setStep('credentials');
+        setLoginUser(null);
+        setPassword('');
         setOtp('');
-        setError('');
-        setNotice('');
+    };
+
+    const handleLoginStep1 = async event => {
+        event.preventDefault();
+        if (!credentialsComplete || isButtonLoading) return;
+        setIsButtonLoading(true);
+        try {
+            const { data } = await axiosInstance.post(api.loginStep1, { username: identity.trim(), password });
+            if (data.status !== 200) throw new Error(data.message || 'Unable to send the verification code.');
+            if (data.userId == null || typeof data.email !== 'string' || !data.email.includes('@')) throw new Error('The login response is missing your user ID or email. Please try again.');
+            setLoginUser({ userId: data.userId, email: data.email });
+            toast.success(data.message || 'OTP has been sent to your email.');
+            setOtp('');
+            setPassword('');
+            setShowPassword(false);
+            setStep('otp');
+        } catch (error) {
+            const message = error.response?.data?.message || error.message;
+            toast.error(message);
+        } finally {
+            setIsButtonLoading(false);
+        }
+    };
+
+    const handleLoginStep2 = async event => {
+        event.preventDefault();
+        if (!otpComplete || !loginUser || isButtonLoading) return;
+        setIsButtonLoading(true);
+        try {
+            const { data } = await axiosInstance.post(api.loginStep2, { userId: loginUser.userId, otp });
+            if (data.status !== 200) throw new Error(data.message || 'Unable to verify the code. Please try again.');
+            toast.success(data.message || 'Your verification code was accepted.');
+            setOtp('');
+            setStep('complete');
+        } catch (error) {
+            const message = error.response?.data?.message || error.message;
+            toast.error(message);
+        } finally {
+            setIsButtonLoading(false);
+        }
     };
 
     return (
@@ -69,34 +105,32 @@ const AuthPage = () => {
                         <div className="auth-progress" aria-label={`Step ${step === 'credentials' ? '1' : '2'} of 2`}><span className="is-active" /><span className={step !== 'credentials' ? 'is-active' : ''} /></div>
                         <span className="auth-step">{step === 'credentials' ? '01 / ACCOUNT ACCESS' : '02 / EMAIL VERIFICATION'}</span>
                         <div className="auth-form-icon"><AuthIcon name={step === 'credentials' ? 'lock' : step === 'complete' ? 'shield' : 'mail'} /></div>
-                        <h2>{step === 'credentials' ? 'Welcome back.' : step === 'otp' ? 'Check your inbox.' : 'Demo complete.'}</h2>
+                        <h2>{step === 'credentials' ? 'Welcome back.' : step === 'otp' ? 'Check your inbox.' : 'Verification complete.'}</h2>
                         {step === 'credentials' ? <>
                             <p className="auth-description">Sign in to your Digital Backlink workspace.</p>
-                            <form onSubmit={submitCredentials}>
+                            <form onSubmit={handleLoginStep1}>
                                 <label htmlFor="auth-identity">Email or phone number</label>
-                                <div className="auth-input-wrap"><AuthIcon name="user" /><input id="auth-identity" name="username" autoComplete="username" placeholder="Enter your email or phone" value={identity} onChange={event => { setIdentity(event.target.value); setError(''); }} required maxLength={254} aria-invalid={Boolean(error)} aria-describedby={error ? 'auth-error' : undefined} /></div>
+                                <div className="auth-input-wrap"><AuthIcon name="user" /><input id="auth-identity" name="username" autoComplete="username" placeholder="Enter your email or phone" value={identity} onChange={event => setIdentity(event.target.value)} required maxLength={254} /></div>
                                 <label htmlFor="auth-password">Password</label>
                                 <div className="auth-input-wrap"><AuthIcon name="lock" /><input id="auth-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={event => setPassword(event.target.value)} required maxLength={128} /><button className="auth-password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}><AuthIcon name={showPassword ? 'eye-off' : 'eye'} /></button></div>
-                                {error && <p className="auth-error" id="auth-error" role="alert">{error}</p>}
-                                <button className="auth-primary" type="submit">Continue</button>
+                                <button className={`auth-primary${isButtonLoading ? ' loading' : ''}`} type="submit" disabled={!credentialsComplete || isButtonLoading} aria-busy={isButtonLoading} aria-label={isButtonLoading ? 'Sending verification code' : 'Continue'}>{isButtonLoading ? <ButtonLoader /> : 'Continue'}</button>
                             </form>
                         </> : step === 'otp' ? <>
-                            <p className="auth-description" id="otp-description">Enter the 6 digit code sent to your mail <strong>sou**zac@gmail.com</strong></p>
-                            <form onSubmit={event => { event.preventDefault(); if (/^\d{6}$/.test(otp)) { setNotice(''); setStep('complete'); } }}>
+                            <p className="auth-description" id="otp-description">Enter the 6 digit code sent to your mail <strong>{maskedEmail}</strong></p>
+                            <form onSubmit={handleLoginStep2}>
                                 <label id="otp-label">Verification code</label>
                                 <div role="group" aria-labelledby="otp-label" aria-describedby="otp-description">
-                                    <OtpInput value={otp} onChange={value => { if (/^\d{0,6}$/.test(value)) setOtp(value); }} numInputs={6} inputType="tel" shouldAutoFocus containerStyle="auth-otp" inputStyle="auth-otp-digit" renderInput={(props, index) => <input {...props} aria-label={`Digit ${index + 1}`} autoComplete={index === 0 ? 'one-time-code' : 'off'} inputMode="numeric" pattern="[0-9]" required />} />
+                                    <OtpInput value={otp} onChange={value => { if (/^\d{0,6}$/.test(value)) setOtp(value); }} numInputs={6} inputType="tel" shouldAutoFocus containerStyle="auth-otp" inputStyle="auth-otp-digit" renderInput={(props, index) => <input {...props} disabled={isButtonLoading} aria-label={`Digit ${index + 1}`} autoComplete={index === 0 ? 'one-time-code' : 'off'} inputMode="numeric" pattern="[0-9]" required />} />
                                 </div>
-                                <button className="auth-primary" type="submit" disabled={otp.length !== 6}>Verify code</button>
-                                <p className="auth-resend">Didn't receive a code? <button type="button" onClick={() => setNotice('This is a static demo. No email is sent; enter any six digits to preview verification.')}>Resend code</button></p>
-                                <button className="auth-back" type="button" onClick={resetForm}>Back to sign in</button>
+                                <button className={`auth-primary${isButtonLoading ? ' loading' : ''}`} type="submit" disabled={!otpComplete || isButtonLoading} aria-busy={isButtonLoading} aria-label={isButtonLoading ? 'Verifying code' : 'Verify code'}>{isButtonLoading ? <ButtonLoader /> : 'Verify code'}</button>
+                                <p className="auth-resend">Didn't receive a code? Check your spam folder or go back to sign in to request another.</p>
+                                <button className="auth-back" type="button" disabled={isButtonLoading} onClick={resetForm}>Back to sign in</button>
                             </form>
                         </> : <>
-                            <p className="auth-description">You've previewed the sign-in flow. No account has been authenticated.</p>
+                            <p className="auth-description">Your email verification was successful.</p>
                             <button className="auth-primary" type="button" onClick={resetForm}>Back to sign in</button>
                         </>}
-                        <p className="auth-notice" role="status">{notice || (step === 'complete' ? 'Static verification preview completed.' : '')}</p>
-                        <p className="auth-demo"><AuthIcon name="shield" />Design preview only. No credentials are submitted or codes emailed.</p>
+                        <p className="auth-demo"><AuthIcon name="shield" />Secure access with email verification.</p>
                     </div>
                     <footer className="auth-main-footer">Digital Backlink <span>ADMIN WORKSPACE</span></footer>
                 </main>

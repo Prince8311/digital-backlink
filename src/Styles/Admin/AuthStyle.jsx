@@ -58,6 +58,7 @@ export const AuthPageWrapper = styled('div')`
     .auth-primary { display: block; width: 100%; min-height: 48px; margin-top: 20px; padding: 12px; border: 0; border-radius: 11px; background: linear-gradient(105deg, #00acc9, #2861de); color: white; font-size: 14px; font-weight: 500; box-shadow: 0 7px 18px #2078ce1f; }
     .auth-primary:hover:not(:disabled) { filter: brightness(1.06); }
     .auth-primary:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .auth-primary.loading:disabled { cursor: wait; }
     .auth-otp { display: flex; gap: 10px; justify-content: space-between; }
     .auth-otp input.auth-otp-digit { width: 100% !important; min-width: 0; height: 58px; flex: 1; border: 1px solid #dce5f1; border-radius: 11px; background: #f9fbff; color: #254c7a; font-size: 24px; font-weight: 500; text-align: center; }
     .auth-otp input:focus { outline: 2px solid #21aacd; outline-offset: 2px; background: #fff; }

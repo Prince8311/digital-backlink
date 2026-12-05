@@ -122,7 +122,7 @@ export const FooterWrapper = styled('footer')`
     .link-chevron { color: #00c7ed; font-size: 18px; line-height: 12px; }
     .footer-network p { margin: 0 0 18px; }
     .footer-connect { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 16px; }
-    .footer-connect a { display: grid; place-items: center; width: 37px; height: 37px; background: #19243a; color: #c4d8f3; border: 1px solid #ffffff0d; border-radius: 50%; }
+    .footer-connect a, .footer-connect > span { display: grid; place-items: center; width: 37px; height: 37px; background: #19243a; color: #c4d8f3; border: 1px solid #ffffff0d; border-radius: 50%; }
     .footer-connect a:hover { transform: translateY(-3px); background: #12394c; border-color: #00c7ed80; color: #46e3f9; }
     .footer-cta { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 12px; background: linear-gradient(110deg, #122338, #151b33); border: 1px solid #273550; border-radius: 9px; color: #d4e5ff; font: 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
     .footer-cta > span { display: flex; align-items: center; gap: 8px; }

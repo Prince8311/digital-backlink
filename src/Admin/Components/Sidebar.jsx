@@ -5,6 +5,7 @@ const menuItems = [
     { id: 'dashboard', label: 'Dashboard', path: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
     { id: 'users', label: 'Users', path: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
     { id: 'members', label: 'Members', path: 'M16 21H3v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2ZM13 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm3 5 2 2 4-5' },
+    { id: 'services', label: 'Services', path: 'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 7h18v14H3ZM3 12a20 20 0 0 0 18 0M12 11v4' },
     { id: 'feedback', label: 'Feedback', path: 'M21 11a8 8 0 0 1-8 8H7l-5 3 2-6a8 8 0 1 1 17-5ZM8 10h8M8 14h5' },
 ];
 

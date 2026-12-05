@@ -1,56 +1,52 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import '@testing-library/jest-dom';
 import AuthPage from './Auth';
+import { toast } from 'react-toastify';
+import axiosInstance from '../../Services/Middleware/AxiosInstance';
 
-jest.mock('react-router-dom', () => ({ Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a> }));
-// These are interaction tests; the legacy JSDOM CSS engine cannot parse modern focus selectors.
+jest.mock('react-router-dom', () => ({ Link: ({ children }) => <span>{children}</span> }));
+// Keep behavior tests independent of CSS selectors unsupported by JSDOM.
 jest.mock('../../Styles/Admin/AuthStyle', () => ({ AuthPageWrapper: ({ children }) => <div>{children}</div> }));
+jest.mock('../../Services/Middleware/AxiosInstance', () => ({ post: jest.fn() }));
+jest.mock('react-toastify', () => ({ toast: { error: jest.fn(), success: jest.fn() } }));
 
-const signIn = (identity = 'sou@example.com') => {
-    fireEvent.change(screen.getByLabelText('Email or phone number'), { target: { value: identity } });
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'example-password' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+beforeEach(() => jest.clearAllMocks());
+
+const enterCredentials = () => {
+    fireEvent.change(screen.getByLabelText('Email or phone number'), { target: { value: 'admin' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-password' } });
 };
 
-test('toggles password visibility and rejects an invalid account identifier', () => {
+test('uses returned identity, masks email, and submits all six OTP digits with a loader', async () => {
+    let resolveCredentials;
+    axiosInstance.post.mockImplementationOnce(() => new Promise(resolve => { resolveCredentials = resolve; }));
     render(<AuthPage />);
-    const password = screen.getByLabelText('Password');
-    expect(password).toHaveAttribute('type', 'password');
-    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
-    expect(password).toHaveAttribute('type', 'text');
-    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
-    expect(password).toHaveAttribute('type', 'password');
-    signIn('invalid');
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid email address or phone number.');
-    expect(screen.queryByLabelText('Digit 1')).not.toBeInTheDocument();
-});
-
-test('accepts a phone number, supports pasted OTPs, and completes only a static preview', () => {
-    render(<AuthPage />);
-    signIn('+91 98765 43210');
-    expect(screen.getByText('sou**zac@gmail.com')).toBeInTheDocument();
-    expect(screen.getByLabelText('Digit 1')).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Email or phone number'), { target: { value: 'admin' } });
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    enterCredentials();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('button', { name: 'Sending verification code' })).toBeDisabled();
+    resolveCredentials({ data: { status: 200, userId: 1, email: 'sourishmondal.vizac@gmail.com' } });
+    expect(await screen.findByText('sou****@gmail.com')).toBeInTheDocument();
+    expect(axiosInstance.post).toHaveBeenNthCalledWith(1, expect.stringContaining('login-step-1'), { username: 'admin', password: 'test-password' });
     expect(screen.getByRole('button', { name: 'Verify code' })).toBeDisabled();
-    fireEvent.paste(screen.getByLabelText('Digit 1'), { clipboardData: { getData: () => '12abcd' } });
-    expect(screen.getByRole('button', { name: 'Verify code' })).toBeDisabled();
-    fireEvent.focus(screen.getByLabelText('Digit 1'));
-    fireEvent.paste(screen.getByLabelText('Digit 1'), { clipboardData: { getData: () => '123456' } });
-    expect(screen.getByLabelText('Digit 6')).toHaveValue('6');
+    '084402'.split('').forEach((digit, index) => fireEvent.change(screen.getByLabelText(`Digit ${index + 1}`), { target: { value: digit } }));
+    let resolveOtp;
+    axiosInstance.post.mockImplementationOnce(() => new Promise(resolve => { resolveOtp = resolve; }));
     fireEvent.click(screen.getByRole('button', { name: 'Verify code' }));
-    expect(screen.getByRole('heading', { name: 'Demo complete.' })).toBeInTheDocument();
-    expect(screen.getByText(/No account has been authenticated/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to sign in' }));
-    expect(screen.getByLabelText('Password')).toHaveValue('');
-    expect(screen.getByLabelText('Email or phone number')).toHaveValue('+91 98765 43210');
+    expect(screen.getByRole('button', { name: 'Verifying code' })).toBeDisabled();
+    expect(axiosInstance.post).toHaveBeenNthCalledWith(2, expect.stringContaining('login-step-2'), { userId: 1, otp: '084402' });
+    resolveOtp({ data: { status: 200 } });
+    expect(await screen.findByText('Verification complete.')).toBeInTheDocument();
 });
 
-test('resend explains the demo and returning to sign-in clears the code', () => {
+test('a failed credentials request stays on sign in and restores the button', async () => {
+    axiosInstance.post.mockRejectedValueOnce(new Error('Invalid credentials'));
     render(<AuthPage />);
-    signIn();
-    fireEvent.click(screen.getByRole('button', { name: 'Resend code' }));
-    expect(screen.getByRole('status')).toHaveTextContent('No email is sent');
-    fireEvent.paste(screen.getByLabelText('Digit 1'), { clipboardData: { getData: () => '123456' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Back to sign in' }));
-    signIn();
-    expect(screen.getByLabelText('Digit 1')).toHaveValue('');
-    expect(screen.getByRole('button', { name: 'Verify code' })).toBeDisabled();
+    enterCredentials();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Invalid credentials'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled());
+    expect(screen.queryByLabelText('Digit 1')).not.toBeInTheDocument();
 });

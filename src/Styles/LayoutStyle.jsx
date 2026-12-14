@@ -60,7 +60,8 @@ export const NavbarWrapper = styled('header')`
     .brand img { width: 46px; height: 42px; padding: 4px; background: #fff; border: 1px solid #e5edf7; border-radius: 12px; box-shadow: 0 4px 12px #19356b0a; }
     .brand strong { letter-spacing: -.7px; }
     .navigation { padding: 4px; gap: 2px; background: #f3f6fb; border-color: #e7ecf5; box-shadow: inset 0 1px 3px #22345106; }
-    .navigation a { transition: color .2s, background .2s, box-shadow .2s; }
+    .navigation a { font-weight: 500; transition: color .25s ease, background-color .25s ease, box-shadow .25s ease; }
+    @media (prefers-reduced-motion: reduce) { .navigation a { transition: none; } }
     .audit-button { min-height: 44px; padding-inline: 20px; background: linear-gradient(115deg, #00a9c6, #3155e7 70%, #6f4de4); box-shadow: 0 5px 16px #3155e72b, inset 0 1px 0 #ffffff40; transition: transform .2s, box-shadow .2s; }
     .audit-button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #3155e740; }
     .audit-button span { font-size: 0; }

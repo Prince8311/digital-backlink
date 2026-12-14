@@ -64,7 +64,7 @@ const Footer = () => (
                     <a href="/terms-and-conditions">Terms &amp; Conditions</a>
                     <a href="/privacy-policy">Privacy Policy</a>
                 </nav>
-            </div>
+            </div> 
         </div>
     </FooterWrapper>
 );

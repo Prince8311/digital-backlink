@@ -1,8 +1,13 @@
 import { HomePageWrapper } from "../Styles/HomeStyle";
-import { useRef, useState } from "react";
+import axios from "axios";
+import { baseURL, getApiEndpoints } from "../Services/Api/ApiConfig";
+import FeedbackButton from "../Components/FeedbackButton";
+import FeedbackCarousel from "../Components/FeedbackCarousel";
+import { useEffect, useRef, useState } from "react";
 import useScrollReveal from '../Components/useScrollReveal';
 import useProcessReveal from '../Components/useProcessReveal';
 import HomeIllustration from '../Components/HomeIllustration';
+import ServiceDropdown from '../Components/ServiceDropdown';
 
 const services = [
     { title: 'SEO Services', label: 'GET DISCOVERED', color: '#52d8f1', description: 'Build a stronger search presence with focused optimization.', items: ['Technical SEO', 'On-Page & Off-Page SEO', 'Keyword Research & SEO Audits', 'Local & E-commerce SEO'], path: 'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z' },
@@ -29,12 +34,26 @@ const approachSteps = [
 ];
 
 // Papu's portrait can be added when available; retain his initials until then.
-const teamMembers = [
-    { name: 'Rahul Khan', initials: 'RK', role: 'CEO & Founder', description: "Leads the company's vision, business strategy, growth initiatives, and client relationships.", image: `${process.env.PUBLIC_URL}/images/rahul.jpeg`, coverImage: `${process.env.PUBLIC_URL}/images/rahul-background.png`, linkedin: '', specialty: 'Leadership', accent: '#059fbe' },
-    { name: 'Sachin Kundu', initials: 'SK', role: 'SEO Manager', description: 'Oversees SEO operations, campaign management, keyword research, and on-page optimization.', image: `${process.env.PUBLIC_URL}/images/sachin.jpeg`, coverImage: '', linkedin: '', specialty: 'Search operations', accent: '#5665df' },
-    { name: 'Sandip Roy', initials: 'SR', role: 'Link Building & Outreach Manager', description: 'Manages guest posting, blogger outreach, publisher relationships, and link placement coordination.', image: '', coverImage: '', linkedin: '', specialty: 'Connections', accent: '#148f83' },
-    { name: 'Suman Khan', initials: 'SK', role: 'Head of SEO', description: 'Leads SEO strategy, campaign direction, optimization initiatives, and departmental standards.', image: `${process.env.PUBLIC_URL}/images/suman.jpeg`, coverImage: `${process.env.PUBLIC_URL}/images/suman-background.jpeg`, linkedin: '', specialty: 'Search strategy', accent: '#8958ce' },
-];
+const imageRoot = baseURL + '/api/member/images/';
+
+const TeamImage = ({ src, children = null }) => {
+    const [failed, setFailed] = useState('');
+    return src && src !== failed
+        ? <img src={src} alt="" loading="lazy" onError={() => setFailed(src)} />
+        : children;
+};
+
+const formatTeamMember = (row, hue) => {
+    const words = row.name.trim().split(/\s+/);
+    return {
+        id: row.id, name: row.name, role: row.role, specialty: row.specialty,
+        description: row.description, hue,
+        linkedin: /^https?:\/\//i.test(row.linkedin) ? row.linkedin : '',
+        initials: (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase(),
+        image: row.profile_image && imageRoot + 'profile/' + row.profile_image,
+        coverImage: row.background_image && imageRoot + 'background/' + row.background_image,
+    };
+};
 
 const workingProcess = [
     ['Initial Consultation', 'We understand your project requirements, target audience, and marketing objectives.'],
@@ -63,12 +82,92 @@ const TeamLinkedIn = ({ member }) => {
 
 const HomePage = () => {
     const pageRef = useRef(null);
+    const [teamMembers, setTeamMembers] = useState([]);
+    const [formServices, setFormServices] = useState([]);
+    const [serviceStatus, setServiceStatus] = useState('Loading services...');
+
+    useEffect(() => {
+        const controller = new AbortController();
+        axios.get(getApiEndpoints().services, {
+            params: { isForm: true }, signal: controller.signal,
+        }).then(({ data }) => {
+            if (controller.signal.aborted) return;
+            if (data.status !== 200 || !Array.isArray(data.services)) throw new Error();
+            setFormServices(data.services);
+            setServiceStatus('');
+        }).catch(() => {
+            if (!controller.signal.aborted) setServiceStatus('Unable to load services.');
+        });
+        return () => controller.abort();
+    }, []);
+
+    const [teamStatus, setTeamStatus] = useState('Loading our team...');
+    useEffect(() => {
+        const controller = new AbortController();
+        axios.get(getApiEndpoints().members, {
+            params: { showAll: true }, signal: controller.signal,
+        }).then(({ data }) => {
+            if (controller.signal.aborted) return;
+            if (data.status !== 200 || !Array.isArray(data.members)) throw new Error();
+            const start = Math.floor(Math.random() * 120);
+            setTeamMembers(data.members.map((row, index) =>
+                formatTeamMember(row, 165 + (start + index * 47) % 120)
+            ));
+            setTeamStatus('');
+        }).catch(() => {
+            if (!controller.signal.aborted) setTeamStatus('Unable to load our team right now.');
+        });
+        return () => controller.abort();
+    }, []);
     useScrollReveal(pageRef);
     useProcessReveal(pageRef);
     const [contactNotice, setContactNotice] = useState('');
+    const [contactSending, setContactSending] = useState(false);
+    const [contactSuccess, setContactSuccess] = useState('');
+    const [contactVersion, setContactVersion] = useState(0);
+    const contactLock = useRef(false);
+    const successDialog = useRef(null);
+    async function submitContact(event) {
+        event.preventDefault();
+        if (contactLock.current) return;
+        const form = event.currentTarget;
+        const fields = new FormData(form);
+        const payload = Object.fromEntries(['name', 'email', 'phone', 'message'].map(key => [key, String(fields.get(key) || '').trim()]));
+        payload.company_name = String(fields.get('company') || '').trim();
+        payload.service = formServices.find(service => String(service.id) === String(fields.get('service')))?.name || '';
+        const limits = { name: 150, email: 254, phone: 40, company_name: 200, service: 200, message: 10000 };
+        for (const [key, limit] of Object.entries(limits)) {
+            if (!payload[key] || new TextEncoder().encode(payload[key]).length > limit) {
+                setContactNotice('Please complete all fields and shorten any text that exceeds the allowed length.');
+                return;
+            }
+        }
+        if (!/^\+?[0-9 ().-]{6,40}$/.test(payload.phone) || payload.phone.replace(/\D/g, '').length < 6) {
+            setContactNotice('Please provide a valid phone number.');
+            return;
+        }
+        contactLock.current = true;
+        setContactSending(true);
+        setContactNotice('');
+        try {
+            const { data } = await axios.post(getApiEndpoints().connectUs, payload);
+            if (data?.status !== 200 || data?.enquiry_sent !== true) throw new Error(data?.message || 'Your enquiry could not be sent. Please try again.');
+            setContactSuccess(data.message || 'Your enquiry has been sent successfully.');
+            form.reset();
+            setContactVersion(value => value + 1);
+            successDialog.current.showModal();
+        } catch (error) {
+            const message = error.response?.data?.message;
+            setContactNotice(typeof message === 'string' ? message : error.response ? 'Your enquiry could not be sent. Please try again later.' : 'We could not confirm delivery. Please check your connection and inbox before trying again.');
+        } finally {
+            contactLock.current = false;
+            setContactSending(false);
+        }
+    }
     return (
         <HomePageWrapper ref={pageRef}>
-            <section className="banner_sec" aria-labelledby="hero-title">
+            <section className="banner_sec" id="backlinks-seo" aria-labelledby="hero-title">
+                <img className="hero-background-art" src={`${process.env.PUBLIC_URL}/images/hero-backlink-network.png`} alt="" decoding="async" />
                 <div className="hero-inner">
                     <div className="hero-copy">
                         <div className="hero-eyebrow"><span /> SEO · LINK BUILDING · DIGITAL PR · CONTENT</div>
@@ -78,7 +177,6 @@ const HomePage = () => {
                             <a className="hero-primary" href="mailto:akashkar.bloggerslabs@gmail.com">Get a Free Consultation <span aria-hidden="true">↗</span></a>
                             <a className="hero-secondary" href="#services">Explore Our Services <span aria-hidden="true">↓</span></a>
                         </div>
-                        <HomeIllustration scene="performance" className="hero-scene" />
                         <p className="hero-trust"><span aria-hidden="true">✧</span> A quality-focused digital marketing partner for businesses and agencies worldwide.</p>
                     </div>
                     <div className="hero-visual" aria-label="Illustration of an organic growth strategy dashboard">
@@ -107,9 +205,9 @@ const HomePage = () => {
                 </div>
             </section>
             <section className="services-section" id="services" aria-labelledby="services-title">
+                <img className="services-art" src={`${process.env.PUBLIC_URL}/images/services-search.png`} width="1774" height="887" alt="" loading="lazy" decoding="async" />
                 <div className="services-inner">
                     <div className="services-heading">
-                        <HomeIllustration scene="research" className="services-scene" />
                         <div><span className="services-eyebrow"><i /> WHAT WE DO</span><h2 id="services-title">Our Digital Marketing <span>Services</span></h2></div>
                         <p>Strategic solutions designed to improve online visibility, strengthen brand authority, and support long-term business growth.</p>
                     </div>
@@ -161,7 +259,10 @@ const HomePage = () => {
                     </div>
                 </div>
             </section>
-            <section className="difference-section" aria-labelledby="difference-title">
+            <section className="difference-section" id="why-us" aria-labelledby="difference-title">
+                <div className="section-art difference-art" aria-hidden="true">
+                    <img src={`${process.env.PUBLIC_URL}/images/quality-growth.png`} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
+                </div>
                 <div className="difference-inner">
                     <header className="difference-heading">
                         <HomeIllustration scene="quality" className="difference-scene" />
@@ -216,15 +317,34 @@ const HomePage = () => {
                         <h2 id="team-title">Meet Our <span>Team</span></h2>
                         <p>A dedicated team with complementary responsibilities across business, SEO, and outreach.</p>
                     </header>
+                    {teamStatus ? <p role="status">{teamStatus}</p> : !teamMembers.length && (
+                        <div className="team-empty" role="status">
+                            <svg viewBox="0 0 200 112" width="200" height="112" aria-hidden="true">
+                                <ellipse cx="100" cy="61" rx="90" ry="32" fill="none" stroke="#9dcde9" strokeDasharray="4 5" />
+                                <path d="M36 18v12m-6-6h12m119 60v14m-7-7h14" stroke="#15b9c9" strokeWidth="3" strokeLinecap="round" />
+                                {['#13a8bb', '#4664dc', '#865dd9'].map((color, index) => (
+                                    <g key={color} transform={`translate(${48 + index * 52} ${index === 1 ? 45 : 65})`}>
+                                        <g className="empty-profile" fill={color}>
+                                            <rect x="-24" y="-29" width="48" height="58" rx="12" fill="white" stroke={color} />
+                                            <circle cy="-9" r="8" />
+                                            <path d="M-14 13a14 12 0 0 1 28 0Z" />
+                                            <rect x="-9" y="19" width="18" height="3" rx="1.5" opacity=".35" />
+                                        </g>
+                                    </g>
+                                ))}
+                            </svg>
+                            Team profiles are coming soon
+                        </div>
+                    )}
                     <div className="team-grid">
                         {teamMembers.map(member => (
-                            <article className="team-card" key={member.name} style={{ '--team-accent': member.accent }}>
+                            <article className="team-card" key={member.id} style={{ '--team-hue': member.hue }}>
                                 <div className="team-cover" aria-hidden="true">
-                                    {member.coverImage && <img src={member.coverImage} alt="" loading="lazy" />}
+                                    <TeamImage src={member.coverImage} />
                                 </div>
                                 <div className="team-avatar-wrap">
                                     <div className="team-portrait">
-                                        {member.image ? <img src={member.image} alt={member.name} loading="lazy" /> : <div className="team-initials" aria-hidden="true"><span>{member.initials}</span></div>}
+                                        <TeamImage src={member.image}><div className="team-initials" aria-hidden="true"><span>{member.initials}</span></div></TeamImage>
                                     </div>
                                     <TeamLinkedIn member={member} />
                                 </div>
@@ -239,7 +359,10 @@ const HomePage = () => {
                     </div>
                 </div>
             </section>
-            <section className="process-section" aria-labelledby="process-title">
+            <section className="process-section" id="our-process" aria-labelledby="process-title">
+                <div className="section-art process-background-art" aria-hidden="true">
+                    <img src={`${process.env.PUBLIC_URL}/images/process-workflow.png`} width="1672" height="941" loading="lazy" decoding="async" alt="" />
+                </div>
                 <div className="process-inner">
                     <header className="process-heading">
                         <HomeIllustration scene="teamwork" className="process-scene" />
@@ -258,6 +381,7 @@ const HomePage = () => {
                     </ol>
                 </div>
             </section>
+            <FeedbackCarousel />
             <section className="contact-cta-section" id="seo-audit" aria-labelledby="contact-cta-title">
                 <div className="contact-cta-inner">
                     <div className="contact-cta-panel">
@@ -267,41 +391,55 @@ const HomePage = () => {
                             <span className="contact-cta-eyebrow"><i /> YOUR NEXT CHAPTER STARTS HERE</span>
                             <h2 id="contact-cta-title">Let's Grow Your Digital Presence <span>Together</span></h2>
                             <p>Whether you want to improve search visibility, build quality backlinks, increase brand authority, or strengthen your content strategy, let's discuss the right solution for your business.</p>
-                            <a className="contact-cta-button" href="mailto:akashkar.bloggerslabs@gmail.com?subject=Digital%20marketing%20consultation">Talk to Our Team <span aria-hidden="true">↗</span></a>
+                            <a className="contact-cta-button" href="mailto:contact.digitalbacklink@gmail.com?subject=Digital%20marketing%20consultation">Talk to Our Team <span aria-hidden="true">↗</span></a>
                         </div>
                     </div>
                 </div>
             </section>
             <section className="contact-section" id="contact" aria-labelledby="contact-title">
+                <div className="section-art contact-background-art" aria-hidden="true">
+                    <img src={`${process.env.PUBLIC_URL}/images/contact-network-transparent.png`} width="1672" height="941" loading="lazy" decoding="async" alt="" />
+                </div>
                 <div className="contact-inner">
                     <header className="contact-heading"><span>GET IN TOUCH</span><h2 id="contact-title">Contact <em>Digital Backlink</em></h2><p>Tell us a little about your project. Our team can discuss your requirements and the next steps.</p></header>
                     <div className="contact-layout">
                         <aside className="contact-info">
-                            <span className="contact-info-icon" aria-hidden="true">↗</span>
+                            <svg className="contact-chat-art" viewBox="0 0 120 100" fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M24 9h54a14 14 0 0 1 14 14v24a14 14 0 0 1-14 14H45L23 78V61A14 14 0 0 1 10 47V23A14 14 0 0 1 24 9Z" />
+                                <path d="M100 37q11 2 11 14v17q0 12-12 12v12L82 80H62q-10 0-12-10" />
+                                <path d="M33 35h.1M51 35h.1M69 35h.1" strokeWidth="7" strokeLinecap="round" />
+                            </svg>
                             <h3>Let's start a conversation.</h3>
                             <p>Use the form to tell us which services you are interested in and what you would like to achieve.</p>
                             {/* Replace these placeholder contact details when ready. */}
-                            <div className="contact-detail"><span>EMAIL</span><a href="mailto:hello@example.com">hello@example.com <span aria-hidden="true">↗</span></a></div>
-                            <div className="contact-detail"><span>WEBSITE</span><a href="https://example.com" target="_blank" rel="noopener noreferrer">www.example.com <span aria-hidden="true">↗</span><span className="service-link-context"> (opens in a new tab)</span></a></div>
+                            <div className="contact-detail"><span>EMAIL</span><a href="mailto:contact.digitalbacklink@gmail.com">contact.digitalbacklink@gmail.com <span aria-hidden="true">↗</span></a></div>
+                            <div className="contact-detail"><span>WEBSITE</span><a href="https://digitalbacklink.com" target="_blank" rel="noopener noreferrer">www.digitalbacklink.com <span aria-hidden="true">↗</span><span className="service-link-context"> (opens in a new tab)</span></a></div>
                             <HomeIllustration scene="mail" className="contact-scene" />
                             <div className="contact-info-note">Your goals. Our next conversation.</div>
                         </aside>
-                        <form className="contact-form" onSubmit={event => { event.preventDefault(); setContactNotice('This form is a demo. Your message has not been sent. Message delivery will be available once our contact details are connected.'); }}>
+                        <form className="contact-form" onSubmit={submitContact} aria-busy={contactSending}>
                             <div className="contact-form-intro"><h3>Tell us about your project</h3><span>LET'S CONNECT</span></div>
                             <div className="contact-fields">
                                 <label htmlFor="contact-name">Name <span>*</span><input id="contact-name" name="name" autoComplete="name" placeholder="Your name" required maxLength={100} /></label>
                                 <label htmlFor="contact-email">Email Address <span>*</span><input id="contact-email" name="email" type="email" autoComplete="email" placeholder="you@company.com" required maxLength={254} /></label>
-                                <label htmlFor="contact-company">Company Name<input id="contact-company" name="company" autoComplete="organization" placeholder="Your company" maxLength={150} /></label>
-                                <label htmlFor="contact-service">Service Required <span>*</span><select id="contact-service" name="service" defaultValue="" required><option value="" disabled>Choose a service</option>{services.map(service => <option key={service.title}>{service.title}</option>)}<option>Multiple Services</option></select></label>
+                                <label htmlFor="contact-phone">Contact No. <span>*</span><input required id="contact-phone" name="phone" type="tel" autoComplete="tel" placeholder="Your phone number" maxLength={25} /></label>
+                                <label htmlFor="contact-company">Company Name <span>*</span><input required id="contact-company" name="company" autoComplete="organization" placeholder="Your company" maxLength={150} /></label>
+                                <ServiceDropdown key={contactVersion} services={formServices} status={serviceStatus} />
                                 <label className="contact-message" htmlFor="contact-message">Your Message <span>*</span><textarea id="contact-message" name="message" placeholder="Tell us about your project..." rows={5} required maxLength={5000} /></label>
                             </div>
-                            <p className="contact-demo-note">Demo form — message delivery is not connected yet.</p>
-                            <button className="contact-submit" type="submit">Send Message <span aria-hidden="true">↗</span></button>
+                            <button className="contact-submit" type="submit" disabled={contactSending}>{contactSending ? 'Sending?' : 'Send Message'} <span aria-hidden="true">↗</span></button>
                             <p className="contact-form-status" role="status">{contactNotice}</p>
                         </form>
                     </div>
                 </div>
             </section>
+            <dialog ref={successDialog} className="contact-success" aria-labelledby="contact-success-title">
+                <div className="contact-success-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="20" stroke="currentColor" strokeWidth="2" /><path d="m14 24 7 7 14-15" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
+                <h2 id="contact-success-title">Enquiry received!</h2>
+                <p>{contactSuccess}</p>
+                <button type="button" autoFocus onClick={() => successDialog.current.close()}>Done</button>
+            </dialog>
+            <FeedbackButton />
         </HomePageWrapper>
     );
 }

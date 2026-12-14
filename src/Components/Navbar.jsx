@@ -1,11 +1,50 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { NavbarWrapper } from "../Styles/LayoutStyle";
 
+const links = [
+    ['Backlinks & SEO', 'backlinks-seo'], ['Services', 'services'],
+    ['Why Us', 'why-us'], ['About', 'about'], ['Our Process', 'our-process'],
+    ['Team', 'team'], ['Contact', 'contact'],
+];
+
 const Navbar = () => {
     const [open, setOpen] = useState(false);
-    const { pathname, hash } = useLocation();
-    const links = ["Services", "Backlinks & SEO", "Case Studies", "About", "Team", "Pricing"];
+    const { pathname } = useLocation();
+    const [activeId, setActiveId] = useState('backlinks-seo');
+
+    useEffect(() => {
+        if (pathname !== '/') return;
+        const header = document.querySelector('.top_section');
+        const sections = document.querySelectorAll(links.map(([, id]) => '#' + id).join(','));
+        let frame;
+        const update = () => {
+            frame = null;
+            const headerBottom = header?.getBoundingClientRect().bottom || 0;
+            const marker = headerBottom + (window.innerHeight - headerBottom) * .3;
+            // Keep the previous selection through sections without a menu link.
+            let current = 'backlinks-seo';
+            for (const section of sections) {
+                if (section.getBoundingClientRect().top > marker) break;
+                current = section.id;
+            }
+            setActiveId(current);
+        };
+        const schedule = () => {
+            if (frame == null) frame = requestAnimationFrame(update);
+        };
+        schedule();
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        const observer = new ResizeObserver(schedule);
+        sections.forEach(section => observer.observe(section));
+        return () => {
+            window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', schedule);
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        };
+    }, [pathname]);
     return (
         <NavbarWrapper onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); document.getElementById('navigation-toggle')?.focus(); } }}>
             <div className="navbar-inner">
@@ -14,10 +53,9 @@ const Navbar = () => {
                     <strong className="brand-wordmark"><span className="brand-digital">DIGITAL</span><span className="brand-backlink">Backlink<span className="brand-accent" aria-hidden="true">.</span></span></strong>
                 </a>
                 <nav id="primary-navigation" className={open ? "navigation is-open" : "navigation"} aria-label="Main navigation">
-                    {links.map(label => {
-                        const targetHash = label === 'Services' ? '' : `#${label.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-')}`;
-                        const isActive = pathname === '/' && hash === targetHash;
-                        return <Link key={label} className={isActive ? 'active' : ''} aria-current={isActive ? (targetHash ? 'location' : 'page') : undefined} to={`/${targetHash}`} onClick={() => setOpen(false)}>{label}</Link>;
+                    {links.map(([label, id]) => {
+                        const isActive = pathname === '/' && activeId === id;
+                        return <Link key={id} className={isActive ? 'active' : ''} aria-current={isActive ? 'location' : undefined} to={`/#${id}`} onClick={() => setOpen(false)}>{label}</Link>;
                     })}
                 </nav>
                 <div className="navbar-actions">

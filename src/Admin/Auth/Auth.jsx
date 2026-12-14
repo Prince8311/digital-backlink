@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import OtpInput from 'react-otp-input';
 import { AuthPageWrapper } from '../../Styles/Admin/AuthStyle';
 import { toast } from 'react-toastify';
@@ -19,6 +19,7 @@ const AuthIcon = ({ name, ...props }) => (
 
 const AuthPage = () => {
     const api = getApiEndpoints();
+    const navigate = useNavigate();
     const [step, setStep] = useState('credentials');
     const [identity, setIdentity] = useState('');
     const [password, setPassword] = useState('');
@@ -70,7 +71,8 @@ const AuthPage = () => {
             if (data.status !== 200) throw new Error(data.message || 'Unable to verify the code. Please try again.');
             toast.success(data.message || 'Your verification code was accepted.');
             setOtp('');
-            setStep('complete');
+            localStorage.setItem('authToken', data.data.authToken);
+            navigate("/admin", { replace: true });
         } catch (error) {
             const message = error.response?.data?.message || error.message;
             toast.error(message);
@@ -104,8 +106,8 @@ const AuthPage = () => {
                     <div className="auth-form-wrap">
                         <div className="auth-progress" aria-label={`Step ${step === 'credentials' ? '1' : '2'} of 2`}><span className="is-active" /><span className={step !== 'credentials' ? 'is-active' : ''} /></div>
                         <span className="auth-step">{step === 'credentials' ? '01 / ACCOUNT ACCESS' : '02 / EMAIL VERIFICATION'}</span>
-                        <div className="auth-form-icon"><AuthIcon name={step === 'credentials' ? 'lock' : step === 'complete' ? 'shield' : 'mail'} /></div>
-                        <h2>{step === 'credentials' ? 'Welcome back.' : step === 'otp' ? 'Check your inbox.' : 'Verification complete.'}</h2>
+                        <div className="auth-form-icon"><AuthIcon name={step === 'credentials' ? 'lock' : 'mail'} /></div>
+                        <h2>{step === 'credentials' ? 'Welcome back.' : 'Check your inbox.'}</h2>
                         {step === 'credentials' ? <>
                             <p className="auth-description">Sign in to your Digital Backlink workspace.</p>
                             <form onSubmit={handleLoginStep1}>
@@ -115,7 +117,7 @@ const AuthPage = () => {
                                 <div className="auth-input-wrap"><AuthIcon name="lock" /><input id="auth-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={event => setPassword(event.target.value)} required maxLength={128} /><button className="auth-password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}><AuthIcon name={showPassword ? 'eye-off' : 'eye'} /></button></div>
                                 <button className={`auth-primary${isButtonLoading ? ' loading' : ''}`} type="submit" disabled={!credentialsComplete || isButtonLoading} aria-busy={isButtonLoading} aria-label={isButtonLoading ? 'Sending verification code' : 'Continue'}>{isButtonLoading ? <ButtonLoader /> : 'Continue'}</button>
                             </form>
-                        </> : step === 'otp' ? <>
+                        </> : <>
                             <p className="auth-description" id="otp-description">Enter the 6 digit code sent to your mail <strong>{maskedEmail}</strong></p>
                             <form onSubmit={handleLoginStep2}>
                                 <label id="otp-label">Verification code</label>
@@ -126,9 +128,6 @@ const AuthPage = () => {
                                 <p className="auth-resend">Didn't receive a code? Check your spam folder or go back to sign in to request another.</p>
                                 <button className="auth-back" type="button" disabled={isButtonLoading} onClick={resetForm}>Back to sign in</button>
                             </form>
-                        </> : <>
-                            <p className="auth-description">Your email verification was successful.</p>
-                            <button className="auth-primary" type="button" onClick={resetForm}>Back to sign in</button>
                         </>}
                         <p className="auth-demo"><AuthIcon name="shield" />Secure access with email verification.</p>
                     </div>

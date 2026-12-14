@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260" fill="none">
+  <title>Empty service collection</title>
+  <desc>An open collection box with a floating blank service card and a plus badge.</desc>
+  <defs>
+    <linearGradient id="box" x1="116" y1="155" x2="242" y2="235" gradientUnits="userSpaceOnUse"><stop stop-color="#e2f5ff"/><stop offset="1" stop-color="#c6d9f7"/></linearGradient>
+    <linearGradient id="badge" x1="252" y1="134" x2="282" y2="172" gradientUnits="userSpaceOnUse"><stop stop-color="#00b6cb"/><stop offset="1" stop-color="#3662d9"/></linearGradient>
+    <filter id="shadow" x="-40%" y="-30%" width="180%" height="180%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#315d91" flood-opacity=".12"/></filter>
+  </defs>
+  <style>
+    .card { animation: float 4s ease-in-out infinite; }
+    .spark { animation: glow 3s ease-in-out infinite; }
+    .spark.second { animation-delay: 1.5s; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes glow { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .card, .spark { animation: none; } }
+  </style>
+  <ellipse cx="180" cy="135" rx="123" ry="103" fill="#edf5fd"/>
+  <circle cx="250" cy="63" r="29" fill="#e4f7fa"/>
+  <path d="M61 163c-22-57 27-121 91-122M268 202c26-16 41-39 39-70" stroke="#cadfed" stroke-width="1.5" stroke-dasharray="4 7" stroke-linecap="round"/>
+  <ellipse cx="181" cy="235" rx="93" ry="10" fill="#dce7f3"/>
+  <path d="m110 151 69-30 72 30-71 36-70-36Z" fill="#a5bddb" stroke="#8faed1" stroke-width="1.5" stroke-linejoin="round"/>
+  <g class="card">
+    <g filter="url(#shadow)">
+      <rect x="138" y="55" width="86" height="110" rx="12" fill="white" stroke="#c9ddec" stroke-width="1.5"/>
+      <rect x="152" y="70" width="31" height="31" rx="9" fill="#e7f8fc"/>
+      <path d="m159 81 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5m-18 5 9 5 9-5" stroke="#19a8bd" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="152" y="112" width="56" height="5" rx="2.5" fill="#cfdded"/>
+      <rect x="152" y="124" width="43" height="5" rx="2.5" fill="#e3ebf4"/>
+      <rect x="152" y="136" width="50" height="5" rx="2.5" fill="#e3ebf4"/>
+    </g>
+  </g>
+  <path d="m110 151 70 32 71-32v60l-71 29-70-29v-60Z" fill="url(#box)" stroke="#a8c4e4" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M180 184v55" stroke="#a8c4e4" stroke-width="1.5"/>
+  <path d="m110 151 70 32-25 27-72-35 27-24Z" fill="#f5fbff" stroke="#b6cee7" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="m180 183 71-32 26 24-73 35-24-27Z" fill="#eaf4ff" stroke="#b6cee7" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="m203 223 26-11" stroke="#93b2d6" stroke-width="3" stroke-linecap="round"/>
+  <g filter="url(#shadow)">
+    <circle cx="267" cy="151" r="23" fill="url(#badge)" stroke="white" stroke-width="4"/>
+    <path d="M267 142v18m-9-9h18" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g class="spark" stroke="#32b9ca" stroke-width="2" stroke-linecap="round"><path d="M99 78v12m-6-6h12"/></g>
+  <g class="spark second" stroke="#8e9fe4" stroke-width="2" stroke-linecap="round"><path d="M262 92v10m-5-5h10"/></g>
+  <circle cx="78" cy="135" r="4" fill="#a8c5e7"/>
+  <circle cx="229" cy="35" r="3" fill="#74cdd8"/>
+</svg>

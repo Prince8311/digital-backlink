@@ -11,7 +11,11 @@ html.has-scroll-navigator body::-webkit-scrollbar { display: none; width: 0; }
 .motion-cursor[data-interactive="true"] .motion-cursor-halo { width: 62px; height: 62px; top: -31px; left: -31px; border-color: #00bddb; background: #21c9e312; box-shadow: 0 0 26px #21c9e329; }
 .motion-cursor-ripple { position: absolute; width: 35px; height: 35px; border: 1px solid #46bde9; border-radius: 50%; opacity: 0; }
 @media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-    html.has-motion-cursor, html.has-motion-cursor * { cursor: none !important; }
+    /* Native modal dialogs occupy the top layer, above the custom cursor. */
+    html.has-motion-cursor:not(:has(dialog:modal)),
+    html.has-motion-cursor:not(:has(dialog:modal)) * { cursor: none !important; }
+    html:has(dialog:modal) .motion-cursor { display: none; }
+    dialog:modal::backdrop { cursor: default; }
 }
 
 /* Layered glass progress orb; the bright completion state stays legible on navy. */

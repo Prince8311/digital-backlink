@@ -69,15 +69,9 @@ const MembersPage = () => {
     }, [revision]);
     const [query, setQuery] = useState('');
     const [dialog, setDialog] = useState(null);
-    const [notice, setNotice] = useState('');
     const visible = members.filter(member => `${member.name} ${member.role} ${member.specialty} ${member.description}`.toLowerCase().includes(query.trim().toLowerCase()));
     const closeDialog = () => setDialog(null);
     const openEditor = member => setDialog({ type: 'edit', member });
-    const deleteMember = () => {
-        setMembers(current => current.filter(member => member.id !== dialog.member.id));
-        setNotice(`${dialog.member.name} removed from this preview.`);
-        closeDialog();
-    };
     return (
         <MembersPageWrapper>
             <header className="users-heading"><div><div className="users-eyebrow"><Icon name="team" /> THE PEOPLE BEHIND THE WORK</div><h1>Company members<span>.</span></h1><p>Meet your team. Manage their profiles, roles, and expertise in one place.</p></div><button className="users-add" onClick={() => openEditor()}><Icon name="plus" />Add new member</button></header>
@@ -94,7 +88,7 @@ const MembersPage = () => {
                 </div>
                 <footer className="users-table-footer"><span>Showing <strong>{visible.length}</strong> of <strong>{members.length}</strong> members</span><span><Icon name="team" />People, expertise & collaboration</span></footer>
             </section>
-            <div className="users-bottom-note"><p>Preview directory · Changes reset on refresh. Missing photos use a placeholder.</p><p role="status">{notice}</p></div>
+            <div className="users-bottom-note"><p>Missing photos use a placeholder.</p></div>
             {dialog?.type === 'view' && (
                 <ViewMemberModal member={dialog.member} onClose={closeDialog} onEdit={openEditor} />
             )}
@@ -102,7 +96,7 @@ const MembersPage = () => {
                 <MemberEditorModal member={dialog.member} onClose={closeDialog} refreshMembers={refreshMembers} />
             )}
             {dialog?.type === 'delete' && (
-                <DeleteMemberModal member={dialog.member} onClose={closeDialog} onConfirm={deleteMember} />
+                <DeleteMemberModal member={dialog.member} onClose={closeDialog} refreshMembers={refreshMembers} />
             )}
         </MembersPageWrapper>
     );

@@ -24,11 +24,6 @@ const ServicePage = () => {
     const [page, setPage] = useState(1);
     const [dialog, setDialog] = useState(null);
     const closeDialog = () => setDialog(null);
-    const deleteService = () => {
-        if (dialog?.type !== 'delete' || !dialog.service) return;
-        setServices(current => current.filter(service => service.id !== dialog.service.id));
-        closeDialog();
-    };
     const openEditor = (mode, service) => setDialog({ type: 'editor', mode, service });
 
     const fetchServices = async (showSkeleton = false, pageNumber = 1) => {
@@ -101,7 +96,7 @@ const ServicePage = () => {
             <DeleteServiceModal
                 open={dialog?.type === 'delete'}
                 service={dialog?.service}
-                onConfirm={deleteService}
+                refreshServices={() => fetchServices(false, page)}
                 onClose={closeDialog}
             />
         </ServicePageWrapper>

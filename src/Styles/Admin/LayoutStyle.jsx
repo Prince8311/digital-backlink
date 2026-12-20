@@ -35,8 +35,13 @@ export const AdminLayoutWrapper = styled('div')`
         min-width: 0;
         height: 100%;
     }
-    @media (max-width: 600px) {
-        .panel_left { width: 260px; flex-basis: 260px; max-width: 100%; }
+    @media (max-width: 900px) {
+        .panel_left { width: 68px; flex-basis: 68px; }
+        .panel_left aside { padding: 16px 8px; }
+        .panel_left .sidebar-brand, .panel_left .sidebar-menu-item { padding: 8px 0; justify-content: center; }
+        .panel_left .sidebar-profile { display: flex; justify-content: center; }
+        .panel_left .sidebar-menu-item span, .panel_left .sidebar-menu-label, .panel_left .brand-wordmark,
+        .panel_left .sidebar-user, .panel_left .sidebar-avatar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     }
 `;
 

@@ -1,24 +1,58 @@
 import { useRef, useState } from 'react';
+import { toast } from 'react-toastify';
+import { getApiEndpoints } from '../Services/Api/ApiConfig';
+import axiosInstance from '../Services/Middleware/AxiosInstance';
+import ButtonLoader from '../Admin/Components/Loader/ButtonLoader';
 
 const ratings = ['Poor', 'Fair', 'Good', 'Great', 'Excellent'];
 
 export default function FeedbackButton() {
+    const api = getApiEndpoints();
     const dialog = useRef(null);
+    const saveLock = useRef(false);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
     const [rating, setRating] = useState(0);
     const [preview, setPreview] = useState(0);
     const [celebrating, setCelebrating] = useState(false);
     const active = preview || rating;
 
-    function openDraft(event) {
+    async function submitFeedback(event) {
         event.preventDefault();
-        const fields = new FormData(event.currentTarget);
-        const body = [
-            'Rating: ' + rating + '/5',
-            'Name: ' + fields.get('name'),
-            'Email: ' + fields.get('email'),
-            '', fields.get('message'),
-        ].join('\r\n');
-        window.location.href = 'mailto:contact.digitalbacklink@gmail.com?subject=Website%20feedback&body=' + encodeURIComponent(body);
+        if (saveLock.current) return;
+        const form = event.currentTarget;
+        const fields = new FormData(form);
+        const payload = {
+            name: String(fields.get('name') || '').trim(),
+            email: String(fields.get('email') || '').trim(),
+            message: String(fields.get('message') || '').trim(),
+            rating,
+        };
+        if (!payload.name || !payload.email || !payload.message || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+            setError('Please enter your name, email, feedback, and a rating from 1 to 5.');
+            return;
+        }
+        setError('');
+        saveLock.current = true;
+        setSaving(true);
+        try {
+            const { data } = await axiosInstance.post(api.addFeedback, payload);
+            if (data.status !== 200 || data.feedback_saved !== true) {
+                setError(data.message || 'Unable to send feedback. Please try again.');
+                return;
+            }
+            toast.success(data.message || 'Thank you! Your feedback has been saved.');
+            form.reset();
+            setRating(0);
+            setPreview(0);
+            setCelebrating(false);
+            dialog.current.close();
+        } catch (error) {
+            setError(error.response?.data?.message || error.message || 'Unable to send feedback. Please try again.');
+        } finally {
+            saveLock.current = false;
+            setSaving(false);
+        }
     }
 
     return (
@@ -29,11 +63,12 @@ export default function FeedbackButton() {
                 </svg>
                 Feedback
             </button>
-            <dialog ref={dialog} className="feedback-dialog" aria-labelledby="feedback-title" onClose={() => { setPreview(0); setCelebrating(false); }}>
-                <button className="feedback-close" type="button" aria-label="Close feedback" onClick={() => dialog.current.close()}>&times;</button>
+            <dialog ref={dialog} className="feedback-dialog" aria-labelledby="feedback-title" onCancel={event => { if (saveLock.current) event.preventDefault(); }} onClose={() => { setPreview(0); setCelebrating(false); }}>
+                <button className="feedback-close" type="button" aria-label="Close feedback" disabled={saving} onClick={() => { if (!saveLock.current) dialog.current.close(); }}>&times;</button>
                 <h2 id="feedback-title">Share your feedback</h2>
-                <form onSubmit={openDraft}>
-                    <fieldset>
+                <form onSubmit={submitFeedback} aria-label="Customer feedback" aria-busy={saving}>
+                    {error && <p role="alert" style={{ color: '#b63850' }}>{error}</p>}
+                    <fieldset disabled={saving}>
                         <legend>How was your experience?</legend>
                         <div className="feedback-stars" data-celebrating={celebrating} onMouseLeave={() => setPreview(0)}>
                             {ratings.map((label, index) => (
@@ -58,11 +93,11 @@ export default function FeedbackButton() {
                         <strong>{active ? ratings[active - 1] + '  ' + active + '/5' : 'Choose a star'}</strong>
                     </fieldset>
                     <div className="contact-fields">
-                        <label>Name <span>*</span><input name="name" autoComplete="name" placeholder="Your name" required maxLength={100} /></label>
-                        <label>Email Address <span>*</span><input name="email" type="email" autoComplete="email" placeholder="you@company.com" required maxLength={254} /></label>
-                        <label className="contact-message">Your Feedback <span>*</span><textarea name="message" rows={4} placeholder="What worked well? What could we improve?" required maxLength={1000} /></label>
+                        <label>Name <span>*</span><input disabled={saving} name="name" autoComplete="name" placeholder="Your name" required maxLength={100} /></label>
+                        <label>Email Address <span>*</span><input disabled={saving} name="email" type="email" autoComplete="email" placeholder="you@company.com" required maxLength={254} /></label>
+                        <label className="contact-message">Your Feedback <span>*</span><textarea disabled={saving} name="message" rows={4} placeholder="What worked well? What could we improve?" required maxLength={1000} /></label>
                     </div>
-                    <button className="contact-submit" type="submit">Send Feedback <span aria-hidden="true">↗</span></button>
+                    <button className="contact-submit" type="submit" disabled={saving} aria-label="Send feedback">{saving ? <ButtonLoader /> : 'Send Feedback'} <span aria-hidden="true">&#8599;</span></button>
                 </form>
             </dialog>
         </>

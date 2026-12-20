@@ -42,7 +42,8 @@ export const UsersPageWrapper = styled('div')`
     .users-search input { width: 190px; min-width: 0; border: 0; outline: none; background: transparent; color: #405677; font-size: 11px; }
     .users-search:focus-within { outline: 2px solid #218fc9; outline-offset: 2px; }
     .users-search input::placeholder { color: #9aa7b9; }
-    .users-tools select { max-width: 100%; border: 1px solid #e4eaf3; border-radius: 9px; padding: 9px 12px; color: #687d99; font-size: 11px; background: #fff; }
+    .users-status-filter { min-width: 145px; max-width: 100%; }
+    .users-status-filter .dropdown_sec { margin-top: 0; }
     .users-table-scroll { overflow-x: auto; }
     table { border-collapse: collapse; width: 100%; min-width: 780px; text-align: left; }
     th { padding: 14px 24px; border-block: 1px solid #edf1f7; background: #f8fafd; color: #8091a8; font-size: 10px; font-weight: 500; letter-spacing: .6px; white-space: nowrap; }

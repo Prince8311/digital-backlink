@@ -17,9 +17,18 @@ export const getApiEndpoints = () => {
         members: `${baseURL}/api/member/list.php`,
         insertMember: `${baseURL}/api/member/insert.php`,
         deleteMember: `${baseURL}/api/member/delete.php`, 
-        deleteMember: `${baseURL}/api/member/delete.php`, 
 
         // Connect
         connectUs: `${baseURL}/api/service/contact.php`,
+
+        // Users
+        users: `${baseURL}/api/user/list.php`,
+        insertUsers: `${baseURL}/api/user/insert.php`,
+        deleteUsers: `${baseURL}/api/user/delete.php`, 
+
+        // Feedbacks
+        feedbacks: `${baseURL}/api/feedback/list.php`,
+        addFeedback: `${baseURL}/api/feedback/create.php`,
+        deleteFeedback: `${baseURL}/api/feedback/delete.php`, 
     };
 }

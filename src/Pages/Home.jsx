@@ -219,11 +219,11 @@ const HomePage = () => {
                                 <h3>{service.title}</h3>
                                 <p>{service.description}</p>
                                 <ul>{service.items.map(item => <li key={item}><span aria-hidden="true">✓</span>{item}</li>)}</ul>
-                                <a className="service-link" href={`mailto:akashkar.bloggerslabs@gmail.com?subject=${encodeURIComponent(`${service.title} enquiry`)}`}>Let's talk <span className="service-link-context">about {service.title}</span><span aria-hidden="true">↗</span></a>
+                                <a className="service-link" href={`mailto:contact.digitalbacklink@gmail.com?subject=${encodeURIComponent(`${service.title} enquiry`)}`}>Let's talk <span className="service-link-context">about {service.title}</span><span aria-hidden="true">↗</span></a>
                             </article>
                         ))}
                     </div>
-                    <div className="services-bottom"><span className="services-bottom-mark" aria-hidden="true">✦</span><p>Four specialties. <strong>One connected growth strategy.</strong></p><a href="mailto:akashkar.bloggerslabs@gmail.com">Find your starting point <span aria-hidden="true">↗</span></a></div>
+                    <div className="services-bottom"><span className="services-bottom-mark" aria-hidden="true">✦</span><p>Four specialties. <strong>One connected growth strategy.</strong></p><a href="mailto:contact.digitalbacklink@gmail.com">Find your starting point <span aria-hidden="true">↗</span></a></div>
                 </div>
             </section>
             <section className="about-section" id="about" aria-labelledby="about-title">

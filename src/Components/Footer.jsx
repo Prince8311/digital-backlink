@@ -50,8 +50,8 @@ const Footer = () => (
                     <p>Connect across professional link-graph networks and programmatic industry dispatches.</p>
                     <div className="footer-connect">
                         <a href="mailto:contact.digitalbacklink@gmail.com" aria-label="Email Digital Backlink"><Icon name="mail" /></a>
+                        <a href="https://www.linkedin.com/company/digitalbacklink/" target="_blank" rel="noopener noreferrer" aria-label="Digital Backlink on LinkedIn (opens in a new tab)"><Icon name="linkedin" /></a>
                         {/* Replace these placeholders with links when profile URLs are available. */}
-                        <span role="link" aria-disabled="true" aria-label="Digital Backlink on LinkedIn (coming soon)"><Icon name="linkedin" /></span>
                         <span role="link" aria-disabled="true" aria-label="Digital Backlink on Facebook (coming soon)"><Icon name="facebook" /></span>
                         <span role="link" aria-disabled="true" aria-label="Digital Backlink on Twitter (coming soon)"><Icon name="twitter" /></span>
                     </div>

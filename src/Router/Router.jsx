@@ -16,6 +16,7 @@ import UsersPage from "../Admin/Screens/Users";
 import MembersPage from "../Admin/Screens/Members";
 import FeedbackPage from "../Admin/Screens/Feedback";
 import ServicePage from "../Admin/Screens/Services";
+import AccountPage from "../Admin/Screens/Account";
 import RouteGuard from "../Services/Security/RouteGuard";
 
 const Routers = () => {
@@ -36,6 +37,7 @@ const Routers = () => {
                         <Route path="members" element={<MembersPage />} />
                         <Route path="services" element={<ServicePage />} />
                         <Route path="feedback" element={<FeedbackPage />} />
+                        <Route path="account" element={<AccountPage />} />
                     </Route>
                 </Route>
             </Routes>

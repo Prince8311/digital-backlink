@@ -74,6 +74,26 @@ const FeedbackPage = () => {
     const [dialog, setDialog] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const deleteLock = useRef(false);
+    const [updatingIds, setUpdatingIds] = useState(new Set());
+    const updateLocks = useRef(new Set());
+    const updateFeedbackStatus = async (id, status) => {
+        if (updateLocks.current.has(id)) return;
+        updateLocks.current.add(id);
+        setUpdatingIds(new Set(updateLocks.current));
+        try {
+            const { data } = await axiosInstance.post(api.updateFeedbackStatus, { id, status });
+            if (data.status !== 200) {
+                throw new Error(data.message || 'Unable to update feedback status.');
+            }
+            setFeedback(current => current.map(item => item.id === id ? { ...item, display: status } : item));
+            toast.success(data.message || 'Feedback status updated.');
+        } catch (error) {
+            toast.error(error.response?.data?.message || error.message || 'Unable to update feedback status.');
+        } finally {
+            updateLocks.current.delete(id);
+            setUpdatingIds(new Set(updateLocks.current));
+        }
+    };
     const visible = feedback.filter(item => `${item.name} ${item.email} ${item.message}`.toLowerCase().includes(query.trim().toLowerCase()));
     const closeDialog = () => { if (!deleteLock.current) setDialog(null); };
     const deleteFeedback = async () => {
@@ -128,11 +148,9 @@ const FeedbackPage = () => {
                                 <td><FeedbackRating value={item.rating} /></td>
                                 <td><p className="feedback-message">{item.message}</p></td>
                                 <td><Switch className="feedback-display-toggle" size="small" checked={item.display}
+                                    disabled={updatingIds.has(item.id)}
                                     slotProps={{ input: { 'aria-label': `Display feedback from ${item.name}` } }}
-                                    onChange={event => {
-                                        const display = event.target.checked;
-                                        setFeedback(current => current.map(entry => entry.id === item.id ? { ...entry, display } : entry));
-                                    }} /></td>
+                                    onChange={event => updateFeedbackStatus(item.id, event.target.checked)} /></td>
                                 <td><div className="users-actions">
                                     <button type="button" title="View feedback" aria-label={`View feedback from ${item.name}`} onClick={() => setDialog({ type: 'view', item })}><Icon name="view" /></button>
                                     <button type="button" className="users-delete" title="Delete feedback" aria-label={`Delete feedback from ${item.name}`} onClick={() => setDialog({ type: 'delete', item })}><Icon name="delete" /></button>
@@ -146,7 +164,7 @@ const FeedbackPage = () => {
                 </div>
                 <footer className="users-table-footer"><span>Showing <strong>{visible.length}</strong> of <strong>{totalCount}</strong> reviews</span><span><Icon name="feedback" />Every experience matters</span></footer>
             </section>
-            <div className="users-bottom-note"><p>Display changes reset when the list reloads.</p></div>
+            <div className="users-bottom-note"><p>Use the display toggle to show or hide customer feedback.</p></div>
             {dialog && <Dialog open onClose={closeDialog} fullWidth maxWidth="sm" aria-labelledby="feedback-dialog-title" slotProps={{ paper: { sx: { borderRadius: 4 } } }}>
                 <ModalForm as="div">
                     <DialogTitle id="feedback-dialog-title">{dialog.type === 'view' ? 'Feedback details' : 'Delete feedback?'}</DialogTitle>

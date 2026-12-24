@@ -28,6 +28,14 @@ code {
   white-space: nowrap;
   line-height: 1;
 }
+.custom_toast {
+  width: 300px;
+  padding: 13px 20px !important;
+  min-height: 55px !important;
+  font-size: 13px;
+  line-height: 1.5;
+  font-family: 'Poppins', sans-serif;
+}
 .brand-wordmark .brand-digital {
   font-family: 'Space Grotesk', 'Arial Black', sans-serif;
   font-size: 21px;

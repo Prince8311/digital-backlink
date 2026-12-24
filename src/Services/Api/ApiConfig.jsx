@@ -30,5 +30,9 @@ export const getApiEndpoints = () => {
         feedbacks: `${baseURL}/api/feedback/list.php`,
         addFeedback: `${baseURL}/api/feedback/create.php`,
         deleteFeedback: `${baseURL}/api/feedback/delete.php`, 
+        updateFeedbackStatus: `${baseURL}/api/feedback/update-status.php`, 
+
+        // Account
+        changePassword: `${baseURL}/api/account/change-password.php`,
     };
 }

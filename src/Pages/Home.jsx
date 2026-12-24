@@ -83,6 +83,7 @@ const TeamLinkedIn = ({ member }) => {
 const HomePage = () => {
     const pageRef = useRef(null);
     const [teamMembers, setTeamMembers] = useState([]);
+    const [feedbacks, setFeedbacks] = useState([]);
     const [formServices, setFormServices] = useState([]);
     const [serviceStatus, setServiceStatus] = useState('Loading services...');
 
@@ -116,6 +117,19 @@ const HomePage = () => {
             setTeamStatus('');
         }).catch(() => {
             if (!controller.signal.aborted) setTeamStatus('Unable to load our team right now.');
+        });
+        return () => controller.abort();
+    }, []);
+    useEffect(() => {
+        const controller = new AbortController();
+        axios.get(getApiEndpoints().feedbacks, {
+            params: { isPublic: true }, signal: controller.signal,
+        }).then(({ data }) => {
+            if (!controller.signal.aborted && data?.status === 200 && Array.isArray(data.feedbacks)) {
+                setFeedbacks(data.feedbacks);
+            }
+        }).catch(() => {
+            if (!controller.signal.aborted) setFeedbacks([]);
         });
         return () => controller.abort();
     }, []);
@@ -381,7 +395,7 @@ const HomePage = () => {
                     </ol>
                 </div>
             </section>
-            <FeedbackCarousel />
+            {feedbacks.length > 0 && <FeedbackCarousel feedbacks={feedbacks} />}
             <section className="contact-cta-section" id="seo-audit" aria-labelledby="contact-cta-title">
                 <div className="contact-cta-inner">
                     <div className="contact-cta-panel">

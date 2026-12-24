@@ -10,6 +10,11 @@ export const menuItems = [
     { id: 'feedback', label: 'Feedback', path: 'M21 11a8 8 0 0 1-8 8H7l-5 3 2-6a8 8 0 1 1 17-5ZM8 10h8M8 14h5' },
 ];
 
+const navigationItems = [
+    ...menuItems,
+    { id: 'account', label: 'My account', path: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM15.5 9a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM5 19a7.5 7.5 0 0 1 14 0' },
+];
+
 export const SidebarIcon = ({ path }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
 
 const AdminSidebar = ({ onLogout }) => {
@@ -24,7 +29,7 @@ const AdminSidebar = ({ onLogout }) => {
             <div className="sidebar-navigation">
                 <p className="sidebar-menu-label">WORKSPACE</p>
                 <nav aria-label="Admin navigation">
-                    {menuItems.map(item => <NavLink key={item.id} to={item.id === 'dashboard' ? '/admin' : `/admin/${item.id}`} end={item.id === 'dashboard'} className={({ isActive }) => `sidebar-menu-item${isActive ? ' is-active' : ''}`}>
+                    {navigationItems.map(item => <NavLink key={item.id} aria-label={item.label} to={item.id === 'dashboard' ? '/admin' : `/admin/${item.id}`} end={item.id === 'dashboard'} className={({ isActive }) => `sidebar-menu-item${isActive ? ' is-active' : ''}`}>
                         {({ isActive }) => <>
                         <SidebarIcon path={item.path} /><span>{item.label}</span>
                         {isActive && <span className="sidebar-active-mark" aria-hidden="true" />}

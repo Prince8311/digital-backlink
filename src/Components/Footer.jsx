@@ -51,9 +51,7 @@ const Footer = () => (
                     <div className="footer-connect">
                         <a href="mailto:contact.digitalbacklink@gmail.com" aria-label="Email Digital Backlink"><Icon name="mail" /></a>
                         <a href="https://www.linkedin.com/company/digitalbacklink/" target="_blank" rel="noopener noreferrer" aria-label="Digital Backlink on LinkedIn (opens in a new tab)"><Icon name="linkedin" /></a>
-                        {/* Replace these placeholders with links when profile URLs are available. */}
-                        <span role="link" aria-disabled="true" aria-label="Digital Backlink on Facebook (coming soon)"><Icon name="facebook" /></span>
-                        <span role="link" aria-disabled="true" aria-label="Digital Backlink on Twitter (coming soon)"><Icon name="twitter" /></span>
+                        <a href="https://www.facebook.com/profile.php?id=61597747811633" target="_blank" rel="noopener noreferrer" aria-label="Digital Backlink on Facebook (opens in a new tab)"><Icon name="facebook" /></a>
                     </div>
                     <a className="footer-cta" href="#seo-audit"><span><span className="status-dot" />Let's build your authority</span><Icon name="arrow" /></a>
                 </div>

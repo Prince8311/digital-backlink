@@ -1,6 +1,10 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "id": "/",
+  "short_name": "Digital Backlink",
+  "name": "Digital Backlink - SEO & Digital Marketing Agency",
+  "description": "Professional SEO, link building, guest posting, digital PR and content marketing services for businesses and agencies worldwide.",
+  "lang": "en",
+  "dir": "ltr",
   "icons": [
     {
       "src": "favicon.ico",

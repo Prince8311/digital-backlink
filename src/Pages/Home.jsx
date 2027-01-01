@@ -188,7 +188,7 @@ const HomePage = () => {
                         <h1 id="hero-title">Grow Your Business with <em>Smarter SEO</em> &amp; Digital Marketing Strategies<span className="hero-period">.</span></h1>
                         <p className="hero-description">Build your online presence, earn high-quality backlinks, strengthen your brand authority, and drive sustainable organic growth with our digital marketing solutions.</p>
                         <div className="hero-actions">
-                            <a className="hero-primary" href="mailto:akashkar.bloggerslabs@gmail.com">Get a Free Consultation <span aria-hidden="true">↗</span></a>
+                            <a className="hero-primary" href="mailto:contact.digitalbacklink@gmail.com">Get a Free Consultation <span aria-hidden="true">↗</span></a>
                             <a className="hero-secondary" href="#services">Explore Our Services <span aria-hidden="true">↓</span></a>
                         </div>
                         <p className="hero-trust"><span aria-hidden="true">✧</span> A quality-focused digital marketing partner for businesses and agencies worldwide.</p>

@@ -41,7 +41,7 @@ const PrivacyPolicyPage = () => {
                             <p>{text}</p>
                             {items && <ul className="privacy-information-list">{items.map(([label, description]) => <li key={label}><strong>{label}:</strong> {description}</li>)}</ul>}
                             {note && <p className="legal-note">{note}</p>}
-                            {index === 11 && <dl><div><dt>Company</dt><dd>Digital Backlink</dd></div><div><dt>Email</dt><dd>[Insert Your Official Business Email]</dd></div><div><dt>Website</dt><dd>[Insert Your Website URL]</dd></div></dl>}
+                            {index === 11 && <dl><div><dt>Company</dt><dd>Digital Backlink</dd></div><div><dt>Email</dt><dd><a href="mailto:contact.digitalbacklink@gmail.com">contact.digitalbacklink@gmail.com</a></dd></div><div><dt>Website</dt><dd><a href="https://digitalbacklink.com">https://digitalbacklink.com</a></dd></div></dl>}
                         </section>
                     ))}
                     <div className="legal-end"><a href="/terms-and-conditions">Read Terms &amp; Conditions ↗</a><a href="#privacy-top">Back to top ↑</a></div>
